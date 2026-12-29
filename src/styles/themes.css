@@ -1,0 +1,102 @@
+/* NoteBooth Multi-Mood Theme Tokens */
+
+:root,
+[data-theme='paper'] {
+  --bg: #f6f2e9;
+  --bg-subtle: #ede7d9;
+  --surface: #fffdf8;
+  --surface-hover: #f3ede0;
+  --border: #1f1e1c;
+  --border-muted: #d5ccb8;
+  --text: #1f1e1c;
+  --text-muted: #6e6759;
+  --accent: #1f1e1c;
+  --accent-text: #fffdf8;
+  --highlight: #e5b869;
+  --danger: #c84b31;
+  --shadow: 3px 3px 0px #1f1e1c;
+  --shadow-sm: 2px 2px 0px #1f1e1c;
+}
+
+[data-theme='mono'] {
+  --bg: #f4f4f5;
+  --bg-subtle: #e4e4e7;
+  --surface: #ffffff;
+  --surface-hover: #f4f4f5;
+  --border: #18181b;
+  --border-muted: #d4d4d8;
+  --text: #18181b;
+  --text-muted: #71717a;
+  --accent: #18181b;
+  --accent-text: #ffffff;
+  --highlight: #a1a1aa;
+  --danger: #dc2626;
+  --shadow: 3px 3px 0px #18181b;
+  --shadow-sm: 2px 2px 0px #18181b;
+}
+
+[data-theme='pastel'] {
+  --bg: #fff7e6;
+  --bg-subtle: #f7c8d3;
+  --surface: #fffdf8;
+  --surface-hover: #fae8ed;
+  --border: #2d3a47;
+  --border-muted: #a9b7c6;
+  --text: #2d3a47;
+  --text-muted: #5e6d7d;
+  --accent: #b46a72;
+  --accent-text: #fff7e6;
+  --highlight: #a8b58a;
+  --danger: #b46a72;
+  --shadow: 3px 3px 0px #2d3a47;
+  --shadow-sm: 2px 2px 0px #2d3a47;
+}
+
+[data-theme='darkroom'] {
+  --bg: #141416;
+  --bg-subtle: #1d1d21;
+  --surface: #1f1f24;
+  --surface-hover: #292930;
+  --border: #e4e4e7;
+  --border-muted: #34343d;
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #f4f4f5;
+  --accent-text: #141416;
+  --highlight: #f59e0b;
+  --danger: #f87171;
+  --shadow: 3px 3px 0px rgba(244, 244, 245, 0.25);
+  --shadow-sm: 2px 2px 0px rgba(244, 244, 245, 0.25);
+}
+
+/* UI Display Style Modes */
+:root,
+[data-style='pixel-retro'] {
+  --card-radius: 0px;
+  --btn-radius: 0px;
+  --card-border-width: 2px;
+  --card-border-color: var(--border);
+  --card-shadow: var(--shadow);
+  --card-shadow-sm: var(--shadow-sm);
+  --btn-border-width: 2px;
+  --btn-border-color: var(--border);
+  --btn-shadow: var(--shadow-sm);
+  --btn-shadow-hover: var(--shadow);
+  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-style='minimalist-retro'] {
+  --card-radius: 12px;
+  --btn-radius: 8px;
+  --card-border-width: 1px;
+  --card-border-color: var(--border-muted);
+  --card-shadow: none;
+  --card-shadow-sm: none;
+  --btn-border-width: 1px;
+  --btn-border-color: var(--border-muted);
+  --btn-shadow: none;
+  --btn-shadow-hover: none;
+  --font-ui: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Outfit', 'Hanken Grotesk', sans-serif;
+}

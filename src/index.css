@@ -1,0 +1,167 @@
+@import 'tailwindcss';
+@import './styles/themes.css';
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}
+
+.font-mono-note {
+  font-family: var(--font-display);
+}
+
+.nb-card {
+  background: var(--surface);
+  border: var(--card-border-width) solid var(--card-border-color);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  transition: border-radius 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.nb-card-sm {
+  background: var(--surface);
+  border: var(--card-border-width) solid var(--card-border-color);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow-sm);
+  transition: border-radius 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.nb-btn {
+  border: var(--btn-border-width) solid var(--btn-border-color);
+  border-radius: var(--btn-radius);
+  box-shadow: var(--btn-shadow);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, border-radius 0.15s ease, border-color 0.15s ease;
+}
+
+[data-style='pixel-retro'] .nb-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--btn-shadow-hover);
+}
+
+[data-style='pixel-retro'] .nb-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--border);
+}
+
+[data-style='minimalist-retro'] .nb-btn:hover:not(:disabled) {
+  border-color: var(--text-muted);
+  filter: brightness(0.97);
+}
+
+[data-style='minimalist-retro'] .nb-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.nb-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nb-badge {
+  border: var(--btn-border-width) solid var(--btn-border-color);
+  border-radius: var(--btn-radius);
+  box-shadow: var(--btn-shadow);
+  transition: border-radius 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+/* Comprehensive Minimalist Retro overrides (matching Pixel_Art_Trivia_Game_Night (1).html) */
+[data-style='minimalist-retro'] header,
+[data-style='minimalist-retro'] aside,
+[data-style='minimalist-retro'] section {
+  border-color: var(--border-muted) !important;
+}
+
+[data-style='minimalist-retro'] header {
+  border-bottom-width: 1px !important;
+}
+
+[data-style='minimalist-retro'] aside {
+  border-width: 1px !important;
+}
+
+[data-style='minimalist-retro'] .nb-card,
+[data-style='minimalist-retro'] .nb-card-sm {
+  border: 1px solid var(--border-muted) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+[data-style='minimalist-retro'] .nb-btn {
+  border: 1px solid var(--border-muted) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+[data-style='minimalist-retro'] header nav .nb-btn {
+  border-radius: 9999px !important;
+}
+
+[data-style='minimalist-retro'] .nb-badge {
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+[data-style='minimalist-retro'] input[type='text'],
+[data-style='minimalist-retro'] textarea {
+  border: 1px solid var(--border-muted) !important;
+  border-radius: 6px !important;
+}
+
+[data-style='minimalist-retro'] .border-2 {
+  border-width: 1px !important;
+  border-color: var(--border-muted) !important;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-muted);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+@keyframes flashOut {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-flash {
+  animation: flashOut 0.35s ease-out forwards;
+}
