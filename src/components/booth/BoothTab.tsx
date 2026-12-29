@@ -315,9 +315,9 @@ export function BoothTab() {
 
   return (
     <div className="h-full overflow-y-auto lg:overflow-hidden p-3 sm:p-4 lg:p-5">
-      <div className="max-w-7xl h-full mx-auto grid grid-cols-1 lg:grid-cols-[1fr_270px] xl:grid-cols-[1fr_290px] gap-4 min-h-0">
+      <div className="max-w-7xl lg:h-full mx-auto flex flex-col lg:grid lg:grid-cols-[1fr_270px] xl:grid-cols-[1fr_290px] gap-4 lg:min-h-0">
         {/* Left: Clean Main Camera / Upload Area */}
-        <div className="flex flex-col gap-3 min-h-0 min-w-0">
+        <div className="flex flex-col gap-3 shrink-0 lg:shrink lg:min-h-0 min-w-0">
           {/* Controls bar */}
           <div className="nb-card-sm p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2">
@@ -372,11 +372,11 @@ export function BoothTab() {
 
           {/* Camera Viewport */}
           {mode === 'camera' ? (
-            <div className="nb-card p-3 sm:p-4 flex flex-col gap-3 flex-1 min-h-0">
+            <div className="nb-card p-3 sm:p-4 flex flex-col gap-3 lg:flex-1 lg:min-h-0">
               {/* Patterned Backdrop + Exact 4:3 Viewfinder */}
               <div
                 ref={camWrapRef}
-                className="relative flex-1 min-h-[240px] w-full flex items-center justify-center overflow-hidden rounded-md"
+                className="relative w-full aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[240px] flex items-center justify-center overflow-hidden rounded-md p-2 lg:p-0"
                 style={getPreviewBgStyle(previewBg)}
               >
                 <div
@@ -436,7 +436,7 @@ export function BoothTab() {
                 {/* Countdown Panel on Right Side of Patterned Backdrop */}
                 {countdown !== null && (
                   <div
-                    className="nb-card absolute right-4 top-1/2 -translate-y-1/2 z-20 px-4 py-3 flex flex-col items-center gap-0.5 pointer-events-none select-none min-w-[84px]"
+                    className="nb-card absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 px-3 py-2 sm:px-4 sm:py-3 flex flex-col items-center gap-0.5 pointer-events-none select-none min-w-[68px] sm:min-w-[84px]"
                     style={{
                       backgroundColor: 'var(--surface)',
                       color: 'var(--text)',
@@ -444,14 +444,14 @@ export function BoothTab() {
                   >
                     {targetSlot !== null && (
                       <span
-                        className="font-mono-note text-[10px] font-bold uppercase tracking-wider"
+                        className="font-mono-note text-[9px] sm:text-[10px] font-bold uppercase tracking-wider"
                         style={{ color: 'var(--text-muted)' }}
                       >
                         Pose {targetSlot + 1}/{slotCount}
                       </span>
                     )}
                     <span
-                      className="font-mono-note text-6xl font-bold leading-none tabular-nums"
+                      className="font-mono-note text-4xl sm:text-6xl font-bold leading-none tabular-nums"
                       style={{ color: 'var(--accent)' }}
                     >
                       {countdown}
@@ -549,7 +549,7 @@ export function BoothTab() {
             </div>
           ) : (
             /* Upload Mode Grid */
-            <div className="nb-card p-4 flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto">
+            <div className="nb-card p-3 sm:p-4 flex flex-col gap-3 lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-mono-note font-bold text-sm">
@@ -660,7 +660,7 @@ export function BoothTab() {
         </div>
 
         {/* Right: Mini Preview Panel */}
-        <aside className="nb-card p-3.5 flex flex-col gap-3 min-h-0 lg:h-full">
+        <aside className="nb-card p-3.5 flex flex-col gap-3 shrink-0 lg:shrink lg:min-h-0 lg:h-full">
           <div className="flex items-center justify-between shrink-0">
             <div>
               <h2 className="font-mono-note font-bold text-sm">Mini Preview</h2>
@@ -684,7 +684,7 @@ export function BoothTab() {
             )}
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center py-1">
+          <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto flex items-center justify-center py-1">
             <div
               className="p-2 border-2 w-full"
               style={{

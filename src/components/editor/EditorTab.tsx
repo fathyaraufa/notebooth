@@ -228,7 +228,7 @@ export function EditorTab() {
     <div className="h-full overflow-y-auto lg:overflow-hidden flex flex-col lg:grid lg:grid-cols-[250px_1fr_260px] xl:grid-cols-[280px_1fr_285px]">
       {/* Left Panel: Filters, Frame, Pattern, Label */}
       <aside
-        className="order-2 lg:order-1 lg:h-full overflow-y-auto p-4 space-y-4 border-t-2 lg:border-t-0 lg:border-r-2 min-w-0"
+        className="order-2 lg:order-1 shrink-0 lg:h-full lg:overflow-y-auto p-4 space-y-4 border-t-2 lg:border-t-0 lg:border-r-2 min-w-0"
         style={{
           backgroundColor: 'var(--surface)',
           borderColor: 'var(--border)',
@@ -378,7 +378,7 @@ export function EditorTab() {
       {/* Center: Live Photostrip Canvas */}
       <main
         ref={canvasAreaRef}
-        className="order-1 lg:order-2 min-h-[420px] lg:min-h-0 lg:h-full overflow-hidden flex flex-col items-center justify-center p-4 relative min-w-0"
+        className="order-1 lg:order-2 shrink-0 h-[420px] sm:h-[480px] lg:h-full lg:min-h-0 overflow-hidden flex flex-col items-center justify-center p-4 relative min-w-0"
         style={{ backgroundColor: 'var(--bg)' }}
         onClick={(e) => {
           if (e.target === e.currentTarget) setSelectedId(null);
@@ -580,7 +580,7 @@ export function EditorTab() {
 
       {/* Right Panel: Pixel Stickers + Export / Pin */}
       <aside
-        className="order-3 lg:h-full overflow-y-auto p-4 flex flex-col justify-between gap-4 border-t-2 lg:border-t-0 lg:border-l-2 min-w-0"
+        className="order-3 shrink-0 lg:h-full lg:overflow-y-auto p-4 flex flex-col justify-between gap-4 border-t-2 lg:border-t-0 lg:border-l-2 min-w-0"
         style={{
           backgroundColor: 'var(--surface)',
           borderColor: 'var(--border)',

@@ -282,7 +282,7 @@ export function BoardTab() {
     <div className="h-full overflow-y-auto lg:overflow-hidden flex flex-col lg:grid lg:grid-cols-[245px_1fr] xl:grid-cols-[270px_1fr]">
       {/* Left Sidebar: Add Elements & Board Style */}
       <aside
-        className="order-2 lg:order-1 lg:h-full overflow-y-auto p-4 space-y-4 border-t-2 lg:border-t-0 lg:border-r-2 min-w-0"
+        className="order-2 lg:order-1 shrink-0 lg:h-full lg:overflow-y-auto p-4 space-y-4 border-t-2 lg:border-t-0 lg:border-r-2 min-w-0"
         style={{
           backgroundColor: 'var(--surface)',
           borderColor: 'var(--border)',
@@ -498,7 +498,7 @@ export function BoardTab() {
       {/* Main Canvas Area */}
       <main
         ref={containerRef}
-        className="order-1 lg:order-2 min-h-[380px] lg:min-h-0 lg:h-full overflow-hidden flex flex-col items-center justify-center relative p-3 min-w-0"
+        className="order-1 lg:order-2 shrink-0 h-[360px] sm:h-[440px] lg:h-full lg:min-h-0 overflow-hidden flex flex-col items-center justify-center relative p-3 min-w-0"
         style={{ backgroundColor: 'var(--bg)' }}
         onMouseDown={(e) => {
           if (e.target === e.currentTarget) {
