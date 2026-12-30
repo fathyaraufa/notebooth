@@ -222,10 +222,21 @@ export function BoothTab() {
 
   const shootSequence = useCallback(async () => {
     if (!cameraReady || isAutoShooting) return;
+
+    const currentPhotos = useNoteBoothStore.getState().photos;
+
+    // Manual mode (no countdown): snap 1 photo immediately into the next empty slot
+    if (settings.countdownSeconds === 0) {
+      const nextEmpty = currentPhotos.findIndex((p) => !p);
+      if (nextEmpty === -1) return;
+      const frame = captureFrame();
+      if (frame) setPhotoAt(nextEmpty, frame);
+      return;
+    }
+
     cancelRef.current = false;
     setIsAutoShooting(true);
 
-    const currentPhotos = useNoteBoothStore.getState().photos;
     const slotsToShoot: number[] = [];
     for (let i = 0; i < slotCount; i++) {
       if (!currentPhotos[i]) slotsToShoot.push(i);
@@ -255,6 +266,11 @@ export function BoothTab() {
         return;
       }
       if (!cameraReady || isAutoShooting) return;
+      if (settings.countdownSeconds === 0) {
+        const frame = captureFrame();
+        if (frame) setPhotoAt(slotIdx, frame);
+        return;
+      }
       cancelRef.current = false;
       setIsAutoShooting(true);
       setTargetSlot(slotIdx);
@@ -397,6 +413,21 @@ export function BoothTab() {
                 style={getPreviewBgStyle(previewBg)}
               >
                 <div
+                  onClick={() => {
+                    if (
+                      settings.countdownSeconds === 0 &&
+                      cameraReady &&
+                      !isAutoShooting &&
+                      filledCount < slotCount
+                    ) {
+                      void shootSequence();
+                    }
+                  }}
+                  title={
+                    settings.countdownSeconds === 0 && filledCount < slotCount
+                      ? 'Klik untuk langsung jepret 1 foto'
+                      : undefined
+                  }
                   className="relative overflow-hidden border-2 flex items-center justify-center"
                   style={{
                     width: camBox ? camBox.w : '100%',
@@ -406,6 +437,12 @@ export function BoothTab() {
                     backgroundColor: '#111111',
                     borderRadius: 'var(--btn-radius)',
                     boxShadow: '0 10px 28px rgba(0,0,0,0.16)',
+                    cursor:
+                      settings.countdownSeconds === 0 &&
+                      cameraReady &&
+                      filledCount < slotCount
+                        ? 'pointer'
+                        : 'default',
                   }}
                 >
                   {streamError ? (
@@ -526,7 +563,9 @@ export function BoothTab() {
                     className="font-mono-note text-xs hidden xl:inline"
                     style={{ color: 'var(--text-muted)' }}
                   >
-                    Countdown {settings.countdownSeconds}d · Spasi
+                    {settings.countdownSeconds === 0
+                      ? 'Manual · Klik preview / Spasi'
+                      : `Countdown ${settings.countdownSeconds}d · Spasi`}
                   </span>
                 </div>
 
@@ -546,7 +585,10 @@ export function BoothTab() {
                 ) : (
                   <button
                     type="button"
-                    disabled={!cameraReady}
+                    disabled={
+                      !cameraReady ||
+                      (settings.countdownSeconds === 0 && filledCount === slotCount)
+                    }
                     onClick={() => void shootSequence()}
                     className="nb-btn px-6 py-2.5 flex items-center gap-2 font-mono-note text-xs font-bold cursor-pointer"
                     style={{
@@ -555,7 +597,11 @@ export function BoothTab() {
                     }}
                   >
                     <Camera className="w-4 h-4" />
-                    {filledCount > 0 && filledCount < slotCount
+                    {settings.countdownSeconds === 0
+                      ? filledCount === slotCount
+                        ? 'Semua Slot Penuh'
+                        : `Jepret Pose ${filledCount + 1}/${slotCount}`
+                      : filledCount > 0 && filledCount < slotCount
                       ? `Foto Slot Kosong (${slotCount - filledCount})`
                       : filledCount === slotCount
                       ? 'Ulang Semua Pose'

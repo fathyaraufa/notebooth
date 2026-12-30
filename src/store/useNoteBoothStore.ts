@@ -5,6 +5,7 @@ import {
   BoardBackground,
   BoardItem,
   PhotoFilter,
+  PhotostripData,
   StripLayout,
   StripPattern,
   StripSticker,
@@ -79,6 +80,9 @@ interface NoteBoothState {
   updateStripSticker: (id: string, patch: Partial<StripSticker>) => void;
   removeStripSticker: (id: string) => void;
   clearStripStickers: () => void;
+  editingBoardStripId: string | null;
+  setEditingBoardStripId: (id: string | null) => void;
+  loadStripSnapshot: (snapshot: PhotostripData, boardItemId?: string | null) => void;
 
   // Board Data
   boardItems: BoardItem[];
@@ -230,6 +234,24 @@ export const useNoteBoothStore = create<NoteBoothState>((set, get) => ({
         s.selectedStripStickerId === id ? null : s.selectedStripStickerId,
     })),
   clearStripStickers: () => set({ stripStickers: [], selectedStripStickerId: null }),
+  editingBoardStripId: null,
+  setEditingBoardStripId: (id) => set({ editingBoardStripId: id }),
+  loadStripSnapshot: (snapshot, boardItemId = null) =>
+    set({
+      photos: [...snapshot.photos],
+      layout: snapshot.layout,
+      filter: snapshot.filter,
+      frameColor: snapshot.frameColor,
+      accentColor: snapshot.accentColor,
+      pattern: snapshot.pattern,
+      label: snapshot.label,
+      showDate: snapshot.showDate,
+      dateText: snapshot.dateText,
+      stripStickers: snapshot.stickers.map((st) => ({ ...st })),
+      selectedStripStickerId: null,
+      editingBoardStripId: boardItemId,
+      activeTab: 'editor',
+    }),
 
   boardItems: [],
   boardBackground: 'dots',

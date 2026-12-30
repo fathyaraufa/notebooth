@@ -8,7 +8,7 @@ import {
   Transformer,
 } from 'react-konva';
 import type Konva from 'konva';
-import { Download, Pin, Trash2, Check, Camera, RotateCcw, RotateCw } from 'lucide-react';
+import { Download, Pin, Trash2, Check, Camera, RotateCcw, RotateCw, Images } from 'lucide-react';
 import { useNoteBoothStore } from '../../store/useNoteBoothStore';
 import { applyFilterToCanvas, FILTER_OPTIONS } from '../../lib/filters';
 import {
@@ -23,9 +23,10 @@ import {
 } from '../../lib/stickers';
 import { StickerColorPicker } from '../common/StickerColorPicker';
 import { StickerCatalog } from '../common/StickerCatalog';
+import { DownloadPhotosModal } from '../common/DownloadPhotosModal';
 import { downloadDataUrl } from '../../lib/export';
 import { getStripGeometry } from './stripGeometry';
-import { StripSticker } from '../../types';
+import { PhotostripData, StripSticker } from '../../types';
 
 function loadHtmlImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -70,13 +71,17 @@ export function EditorTab() {
   const removeStripSticker = useNoteBoothStore((s) => s.removeStripSticker);
   const clearStripStickers = useNoteBoothStore((s) => s.clearStripStickers);
   const addBoardItem = useNoteBoothStore((s) => s.addBoardItem);
+  const updateBoardItem = useNoteBoothStore((s) => s.updateBoardItem);
+  const editingBoardStripId = useNoteBoothStore((s) => s.editingBoardStripId);
+  const setEditingBoardStripId = useNoteBoothStore((s) => s.setEditingBoardStripId);
   const setActiveTab = useNoteBoothStore((s) => s.setActiveTab);
 
   const [stickerColor, setStickerColor] = useState(STICKER_COLORS[0]);
   const [loadedImages, setLoadedImages] = useState<(HTMLImageElement | null)[]>(
     []
   );
-  const [pinnedFeedback, setPinnedFeedback] = useState(false);
+  const [pinnedFeedback, setPinnedFeedback] = useState<'pinned' | 'updated' | null>(null);
+  const [showDownloadPhotos, setShowDownloadPhotos] = useState(false);
 
   const stageRef = useRef<Konva.Stage | null>(null);
   const trRef = useRef<Konva.Transformer | null>(null);
@@ -189,11 +194,40 @@ export function EditorTab() {
     downloadDataUrl(url, `notebooth-strip-${Date.now()}.png`);
   };
 
-  const handlePinToBoard = async () => {
+  const buildSnapshot = (): PhotostripData => ({
+    photos: [...photos],
+    layout,
+    filter,
+    frameColor,
+    accentColor,
+    pattern,
+    label,
+    showDate,
+    dateText,
+    stickers: stripStickers.map((st) => ({ ...st })),
+  });
+
+  const handlePinToBoard = async (updateExisting = false) => {
     const url = await exportStripDataUrl();
     if (!url) return;
 
     const boardScale = layout === 'grid-4' ? 0.72 : 0.78;
+    const width = Math.round(geom.width * boardScale);
+    const height = Math.round(geom.height * boardScale);
+    const snapshot = buildSnapshot();
+
+    if (updateExisting && editingBoardStripId) {
+      updateBoardItem(editingBoardStripId, {
+        src: url,
+        width,
+        height,
+        stripSnapshot: snapshot,
+      });
+      setPinnedFeedback('updated');
+      window.setTimeout(() => setPinnedFeedback(null), 1800);
+      return;
+    }
+
     const itemId =
       typeof crypto !== 'undefined' && crypto.randomUUID
         ? crypto.randomUUID()
@@ -209,14 +243,15 @@ export function EditorTab() {
         scaleX: 1,
         scaleY: 1,
         src: url,
-        width: Math.round(geom.width * boardScale),
-        height: Math.round(geom.height * boardScale),
+        width,
+        height,
+        stripSnapshot: snapshot,
       },
       true
     );
 
-    setPinnedFeedback(true);
-    window.setTimeout(() => setPinnedFeedback(false), 1800);
+    setPinnedFeedback('pinned');
+    window.setTimeout(() => setPinnedFeedback(null), 1800);
   };
 
   const footerTextColor = isLightHex(frameColor) ? '#1f1e1c' : '#f5f2eb';
@@ -384,6 +419,22 @@ export function EditorTab() {
           if (e.target === e.currentTarget) setSelectedId(null);
         }}
       >
+        {editingBoardStripId && (
+          <div
+            className="nb-card-sm px-3 py-1.5 mb-2 flex items-center gap-2 font-mono-note text-[11px] shrink-0"
+            style={{ backgroundColor: 'var(--bg-subtle)' }}
+          >
+            <span>Sedang mengedit strip dari Virtual Board</span>
+            <button
+              type="button"
+              onClick={() => setEditingBoardStripId(null)}
+              className="underline font-bold cursor-pointer"
+            >
+              Selesai
+            </button>
+          </div>
+        )}
+
         {!hasAnyPhoto && (
           <div className="nb-card-sm px-3 py-1.5 mb-2 flex items-center gap-2 font-mono-note text-[11px] shrink-0">
             <span>Belum ada foto.</span>
@@ -727,30 +778,77 @@ export function EditorTab() {
 
         {/* Finalize Actions */}
         <div
-          className="space-y-2.5 pt-4 border-t-2"
+          className="space-y-2 pt-4 border-t-2"
           style={{ borderColor: 'var(--border-muted)' }}
         >
-          <button
-            type="button"
-            onClick={() => void handlePinToBoard()}
-            className="nb-btn w-full py-2.5 flex items-center justify-center gap-2 font-mono-note text-xs font-bold cursor-pointer"
-            style={{
-              backgroundColor: pinnedFeedback ? '#16a34a' : 'var(--highlight)',
-              color: pinnedFeedback ? '#ffffff' : '#1f1e1c',
-            }}
-          >
-            {pinnedFeedback ? (
-              <>
-                <Check className="w-4 h-4" />
-                Tertempel di Board!
-              </>
-            ) : (
-              <>
-                <Pin className="w-4 h-4" />
-                Pin to Board
-              </>
-            )}
-          </button>
+          {editingBoardStripId ? (
+            <div className="space-y-1.5">
+              <button
+                type="button"
+                onClick={() => void handlePinToBoard(true)}
+                className="nb-btn w-full py-2.5 flex items-center justify-center gap-2 font-mono-note text-xs font-bold cursor-pointer"
+                style={{
+                  backgroundColor:
+                    pinnedFeedback === 'updated'
+                      ? 'var(--accent)'
+                      : 'var(--highlight)',
+                  color:
+                    pinnedFeedback === 'updated'
+                      ? 'var(--accent-text)'
+                      : '#1f1e1c',
+                }}
+              >
+                {pinnedFeedback === 'updated' ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    Diperbarui di Board!
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-4 h-4" />
+                    Simpan Perubahan di Board
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handlePinToBoard(false)}
+                className="nb-btn w-full py-1.5 flex items-center justify-center gap-1.5 font-mono-note text-[11px] font-semibold cursor-pointer"
+                style={{ backgroundColor: 'var(--bg)' }}
+              >
+                <Pin className="w-3.5 h-3.5" />
+                Pin sebagai Copy Baru
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handlePinToBoard(false)}
+              className="nb-btn w-full py-2.5 flex items-center justify-center gap-2 font-mono-note text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor:
+                  pinnedFeedback === 'pinned'
+                    ? 'var(--accent)'
+                    : 'var(--highlight)',
+                color:
+                  pinnedFeedback === 'pinned'
+                    ? 'var(--accent-text)'
+                    : '#1f1e1c',
+              }}
+            >
+              {pinnedFeedback === 'pinned' ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  Tertempel di Board!
+                </>
+              ) : (
+                <>
+                  <Pin className="w-4 h-4" />
+                  Pin to Board
+                </>
+              )}
+            </button>
+          )}
 
           <button
             type="button"
@@ -762,10 +860,21 @@ export function EditorTab() {
             }}
           >
             <Download className="w-4 h-4" />
-            Download PNG
+            Download Strip PNG
           </button>
 
-          {pinnedFeedback && (
+          <button
+            type="button"
+            disabled={!hasAnyPhoto}
+            onClick={() => setShowDownloadPhotos(true)}
+            className="nb-btn w-full py-2 flex items-center justify-center gap-2 font-mono-note text-[11px] font-semibold cursor-pointer"
+            style={{ backgroundColor: 'var(--bg)' }}
+          >
+            <Images className="w-3.5 h-3.5" />
+            Download Foto Satuan
+          </button>
+
+          {(pinnedFeedback || editingBoardStripId) && (
             <button
               type="button"
               onClick={() => setActiveTab('board')}
@@ -776,6 +885,14 @@ export function EditorTab() {
           )}
         </div>
       </aside>
+
+      {showDownloadPhotos && (
+        <DownloadPhotosModal
+          photos={photos}
+          filter={filter}
+          onClose={() => setShowDownloadPhotos(false)}
+        />
+      )}
     </div>
   );
 }

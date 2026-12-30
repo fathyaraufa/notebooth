@@ -69,6 +69,7 @@ export interface StripBoardItem extends BaseBoardItem {
   src: string;
   width: number;
   height: number;
+  stripSnapshot?: PhotostripData;
 }
 
 export interface MemoBoardItem extends BaseBoardItem {
@@ -106,7 +107,7 @@ export type BoardItem =
 export interface AppSettings {
   theme: AppTheme;
   uiStyle: UiStyle;
-  countdownSeconds: 3 | 5;
+  countdownSeconds: 0 | 3 | 5;
   mirrorCamera: boolean;
   soundEnabled: boolean;
   flashEnabled: boolean;

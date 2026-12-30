@@ -202,13 +202,13 @@ export function SettingsModal() {
               <Timer className="w-4 h-4" />
               <span>Countdown</span>
             </div>
-            <div className="flex gap-2">
-              {([3, 5] as const).map((sec) => (
+            <div className="flex gap-1.5">
+              {([0, 3, 5] as const).map((sec) => (
                 <button
                   key={sec}
                   type="button"
                   onClick={() => updateSettings({ countdownSeconds: sec })}
-                  className="nb-btn px-3 py-1 font-mono-note text-xs font-semibold cursor-pointer"
+                  className="nb-btn px-2.5 py-1 font-mono-note text-xs font-semibold cursor-pointer"
                   style={{
                     backgroundColor:
                       settings.countdownSeconds === sec
@@ -220,7 +220,7 @@ export function SettingsModal() {
                         : 'var(--text)',
                   }}
                 >
-                  {sec} detik
+                  {sec === 0 ? 'Tanpa' : `${sec} detik`}
                 </button>
               ))}
             </div>

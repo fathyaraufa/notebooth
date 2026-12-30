@@ -20,6 +20,7 @@ import {
   Edit3,
   RotateCcw,
   RotateCw,
+  Images,
 } from 'lucide-react';
 import { useNoteBoothStore } from '../../store/useNoteBoothStore';
 import {
@@ -29,6 +30,7 @@ import {
 } from '../../lib/stickers';
 import { StickerColorPicker } from '../common/StickerColorPicker';
 import { StickerCatalog } from '../common/StickerCatalog';
+import { DownloadPhotosModal } from '../common/DownloadPhotosModal';
 import { MEMO_PRESETS, TAPE_PRESETS } from '../../lib/patterns';
 import { downloadDataUrl } from '../../lib/export';
 import {
@@ -70,11 +72,13 @@ const makeId = () =>
 function StripImageNode({
   item,
   onSelect,
+  onDblClick,
   onUpdate,
   registerRef,
 }: {
   item: Extract<BoardItem, { type: 'strip' }>;
   onSelect: () => void;
+  onDblClick?: () => void;
   onUpdate: (patch: Partial<BoardItem>) => void;
   registerRef: (node: Konva.Node | null) => void;
 }) {
@@ -105,6 +109,7 @@ function StripImageNode({
       draggable
       onClick={onSelect}
       onTap={onSelect}
+      onDblClick={onDblClick}
       onDragEnd={(e) => onUpdate({ x: e.target.x(), y: e.target.y() })}
       onTransformEnd={(e) => {
         const node = e.target;
@@ -137,11 +142,15 @@ export function BoardTab() {
   const bringToFront = useNoteBoothStore((s) => s.bringItemToFront);
   const sendToBack = useNoteBoothStore((s) => s.sendItemToBack);
   const clearBoard = useNoteBoothStore((s) => s.clearBoard);
+  const loadStripSnapshot = useNoteBoothStore((s) => s.loadStripSnapshot);
 
   const [stickerColor, setStickerColor] = useState(STICKER_COLORS[0]);
   const [memoPattern, setMemoPattern] = useState<MemoPattern>('lined');
   const [editingMemoId, setEditingMemoId] = useState<string | null>(null);
   const [stageScale, setStageScale] = useState(0.85);
+  const [downloadPhotosItem, setDownloadPhotosItem] = useState<
+    Extract<BoardItem, { type: 'strip' }> | null
+  >(null);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<Konva.Stage | null>(null);
@@ -510,6 +519,72 @@ export function BoardTab() {
         {/* Floating toolbar when an item is selected */}
         {selectedItem && !editingMemoId && (
           <div className="nb-card-sm mb-2 z-20 px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-1.5 max-w-full shrink-0">
+            {selectedItem.type === 'strip' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadDataUrl(
+                      selectedItem.src,
+                      `notebooth-strip-${Date.now()}.png`
+                    )
+                  }
+                  className="nb-btn px-2 py-1 flex items-center gap-1 font-mono-note text-[10px] font-bold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--accent-text)',
+                  }}
+                  title="Download photostrip PNG ini"
+                >
+                  <Download className="w-3 h-3" />
+                  Download
+                </button>
+                <button
+                  type="button"
+                  disabled={!selectedItem.stripSnapshot}
+                  onClick={() => {
+                    if (selectedItem.stripSnapshot) {
+                      loadStripSnapshot(
+                        selectedItem.stripSnapshot,
+                        selectedItem.id
+                      );
+                    }
+                  }}
+                  className="nb-btn px-2 py-1 flex items-center gap-1 font-mono-note text-[10px] font-bold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--highlight)',
+                    color: '#1f1e1c',
+                  }}
+                  title={
+                    selectedItem.stripSnapshot
+                      ? 'Edit ulang photostrip ini di Tab 2 (atau klik 2× strip)'
+                      : 'Strip lama belum menyimpan data edit — pin ulang dari Tab 2'
+                  }
+                >
+                  <Edit3 className="w-3 h-3" />
+                  Edit Strip
+                </button>
+                <button
+                  type="button"
+                  disabled={!selectedItem.stripSnapshot}
+                  onClick={() => {
+                    if (selectedItem.stripSnapshot) {
+                      setDownloadPhotosItem(selectedItem);
+                    }
+                  }}
+                  className="nb-btn px-2 py-1 flex items-center gap-1 font-mono-note text-[10px] font-bold cursor-pointer"
+                  style={{ backgroundColor: 'var(--bg)' }}
+                  title={
+                    selectedItem.stripSnapshot
+                      ? 'Download foto satuan tanpa strip'
+                      : 'Strip lama belum menyimpan foto terpisah — pin ulang dari Tab 2'
+                  }
+                >
+                  <Images className="w-3 h-3" />
+                  Foto
+                </button>
+              </>
+            )}
             {selectedItem.type === 'memo' && (
               <button
                 type="button"
@@ -652,6 +727,11 @@ export function BoardTab() {
                         onSelect={() => {
                           setEditingMemoId(null);
                           setSelectedId(item.id);
+                        }}
+                        onDblClick={() => {
+                          if (item.stripSnapshot) {
+                            loadStripSnapshot(item.stripSnapshot, item.id);
+                          }
                         }}
                         onUpdate={(patch) => updateItem(item.id, patch)}
                         registerRef={(node) => {
@@ -883,9 +963,17 @@ export function BoardTab() {
           className="font-mono-note text-[11px] mt-2"
           style={{ color: 'var(--text-muted)' }}
         >
-          Auto-save aktif di browser · Klik 2× memo untuk mengetik · Shortcut: [ ] layer, Delete hapus
+          Auto-save aktif di browser · Klik 2× memo/strip untuk edit · Shortcut: [ ] layer, Delete hapus
         </p>
       </main>
+
+      {downloadPhotosItem?.stripSnapshot && (
+        <DownloadPhotosModal
+          photos={downloadPhotosItem.stripSnapshot.photos}
+          filter={downloadPhotosItem.stripSnapshot.filter}
+          onClose={() => setDownloadPhotosItem(null)}
+        />
+      )}
     </div>
   );
 }
