@@ -11,6 +11,10 @@ import {
   Rows3,
   Rows4,
   Crop,
+  ChevronUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { getSlotCount, useNoteBoothStore } from '../../store/useNoteBoothStore';
 import { playShutterSound } from '../../lib/export';
@@ -59,6 +63,7 @@ export function BoothTab() {
   const setLayout = useNoteBoothStore((s) => s.setLayout);
   const photos = useNoteBoothStore((s) => s.photos);
   const setPhotoAt = useNoteBoothStore((s) => s.setPhotoAt);
+  const swapPhotos = useNoteBoothStore((s) => s.swapPhotos);
   const clearPhotos = useNoteBoothStore((s) => s.clearPhotos);
   const setActiveTab = useNoteBoothStore((s) => s.setActiveTab);
   const settings = useNoteBoothStore((s) => s.settings);
@@ -79,6 +84,8 @@ export function BoothTab() {
     src: string;
     slotIdx: number;
   } | null>(null);
+  const [dragFromIdx, setDragFromIdx] = useState<number | null>(null);
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -589,21 +596,56 @@ export function BoothTab() {
               <div className="grid grid-cols-2 gap-4">
                 {Array.from({ length: slotCount }).map((_, idx) => {
                   const photo = photos[idx];
+                  const isDragOver = dragOverIdx === idx && dragFromIdx !== null && dragFromIdx !== idx;
                   return (
                     <div
                       key={idx}
+                      draggable={Boolean(photo)}
+                      onDragStart={(e) => {
+                        if (!photo) return;
+                        setDragFromIdx(idx);
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', String(idx));
+                      }}
+                      onDragEnd={() => {
+                        setDragFromIdx(null);
+                        setDragOverIdx(null);
+                      }}
                       onClick={() => triggerUploadSlot(idx)}
-                      onDragOver={(e) => e.preventDefault()}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragFromIdx !== null && dragOverIdx !== idx) {
+                          setDragOverIdx(idx);
+                        }
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverIdx === idx) setDragOverIdx(null);
+                      }}
                       onDrop={(e) => {
                         e.preventDefault();
-                        const f = e.dataTransfer.files?.[0];
-                        if (f) handleFileForSlot(f, idx);
+                        const from = dragFromIdx;
+                        setDragFromIdx(null);
+                        setDragOverIdx(null);
+                        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                          handleFileForSlot(e.dataTransfer.files[0], idx);
+                          return;
+                        }
+                        if (from !== null && from !== idx) {
+                          swapPhotos(from, idx);
+                        }
                       }}
-                      className="relative aspect-[4/3] border-2 border-dashed cursor-pointer overflow-hidden flex flex-col items-center justify-center group transition-colors"
+                      className="relative aspect-[4/3] border-2 border-dashed cursor-pointer overflow-hidden flex flex-col items-center justify-center group transition-all"
                       style={{
-                        borderColor: photo ? 'var(--border)' : 'var(--border-muted)',
-                        borderStyle: photo ? 'solid' : 'dashed',
+                        borderColor: isDragOver
+                          ? 'var(--accent)'
+                          : photo
+                          ? 'var(--border)'
+                          : 'var(--border-muted)',
+                        borderStyle: photo || isDragOver ? 'solid' : 'dashed',
                         backgroundColor: 'var(--bg)',
+                        outline: isDragOver ? '2px dashed var(--accent)' : 'none',
+                        outlineOffset: '2px',
+                        opacity: dragFromIdx === idx ? 0.55 : 1,
                       }}
                     >
                       {photo ? (
@@ -664,6 +706,34 @@ export function BoothTab() {
                       >
                         0{idx + 1}
                       </span>
+                      {photo && (
+                        <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              swapPhotos(idx, idx - 1);
+                            }}
+                            className="p-0.5 bg-white text-black border border-black cursor-pointer disabled:opacity-35"
+                            title="Geser ke slot sebelumnya"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === slotCount - 1}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              swapPhotos(idx, idx + 1);
+                            }}
+                            className="p-0.5 bg-white text-black border border-black cursor-pointer disabled:opacity-35"
+                            title="Geser ke slot berikutnya"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -729,19 +799,59 @@ export function BoothTab() {
               >
                 {Array.from({ length: slotCount }).map((_, idx) => {
                   const photo = photos[idx];
+                  const isDragOver =
+                    dragOverIdx === idx &&
+                    dragFromIdx !== null &&
+                    dragFromIdx !== idx;
+                  const PrevIcon = layout === 'grid-4' ? ChevronLeft : ChevronUp;
+                  const NextIcon = layout === 'grid-4' ? ChevronRight : ChevronDown;
                   return (
                     <div
                       key={idx}
-                      className="relative aspect-[4/3] overflow-hidden group border"
+                      draggable={Boolean(photo)}
+                      onDragStart={(e) => {
+                        if (!photo) return;
+                        setDragFromIdx(idx);
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', String(idx));
+                      }}
+                      onDragEnd={() => {
+                        setDragFromIdx(null);
+                        setDragOverIdx(null);
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragFromIdx !== null && dragOverIdx !== idx) {
+                          setDragOverIdx(idx);
+                        }
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverIdx === idx) setDragOverIdx(null);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const from = dragFromIdx;
+                        setDragFromIdx(null);
+                        setDragOverIdx(null);
+                        if (from !== null && from !== idx) {
+                          swapPhotos(from, idx);
+                        }
+                      }}
+                      className="relative aspect-[4/3] overflow-hidden group border transition-all"
                       style={{
-                        borderColor: '#d4d4d8',
+                        borderColor: isDragOver ? '#2563eb' : '#d4d4d8',
                         backgroundColor: '#f4f4f5',
+                        outline: isDragOver ? '2px dashed #2563eb' : 'none',
+                        outlineOffset: '1px',
+                        opacity: dragFromIdx === idx ? 0.5 : 1,
+                        cursor: photo ? 'grab' : 'default',
                       }}
                     >
                       {photo ? (
                         <img
                           src={photo}
                           alt={`Preview ${idx + 1}`}
+                          draggable={false}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -750,7 +860,37 @@ export function BoothTab() {
                         </div>
                       )}
 
-                      <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                      {/* Quick reorder arrows (left edge) */}
+                      {photo && (
+                        <div className="absolute top-1 left-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              swapPhotos(idx, idx - 1);
+                            }}
+                            className="p-0.5 bg-white/95 text-black cursor-pointer disabled:opacity-30"
+                            title="Tukar ke sebelumnya"
+                          >
+                            <PrevIcon className="w-2.5 h-2.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === slotCount - 1}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              swapPhotos(idx, idx + 1);
+                            }}
+                            className="p-0.5 bg-white/95 text-black cursor-pointer disabled:opacity-30"
+                            title="Tukar ke berikutnya"
+                          >
+                            <NextIcon className="w-2.5 h-2.5" />
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 pt-3">
                         {photo && (
                           <button
                             type="button"
@@ -817,7 +957,7 @@ export function BoothTab() {
               className="text-[10px] font-mono-note text-center leading-tight"
               style={{ color: 'var(--text-muted)' }}
             >
-              Hover slot untuk retake / ganti satuan.
+              Drag slot atau pakai panah untuk tukar urutan.
             </p>
           </div>
         </aside>

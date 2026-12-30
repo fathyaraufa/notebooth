@@ -55,6 +55,7 @@ interface NoteBoothState {
   setLayout: (layout: StripLayout) => void;
   photos: (string | null)[];
   setPhotoAt: (index: number, dataUrl: string | null) => void;
+  swapPhotos: (fromIndex: number, toIndex: number) => void;
   clearPhotos: () => void;
 
   // Editor Data
@@ -160,6 +161,21 @@ export const useNoteBoothStore = create<NoteBoothState>((set, get) => ({
     set((s) => {
       const next = [...s.photos];
       next[index] = dataUrl;
+      return { photos: next };
+    }),
+  swapPhotos: (fromIndex, toIndex) =>
+    set((s) => {
+      if (
+        fromIndex === toIndex ||
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= s.photos.length ||
+        toIndex >= s.photos.length
+      ) {
+        return s;
+      }
+      const next = [...s.photos];
+      [next[fromIndex], next[toIndex]] = [next[toIndex], next[fromIndex]];
       return { photos: next };
     }),
   clearPhotos: () =>
