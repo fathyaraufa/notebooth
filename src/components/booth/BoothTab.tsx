@@ -10,11 +10,13 @@ import {
   LayoutGrid,
   Rows3,
   Rows4,
+  Crop,
 } from 'lucide-react';
 import { getSlotCount, useNoteBoothStore } from '../../store/useNoteBoothStore';
 import { playShutterSound } from '../../lib/export';
 import { applyFilterToCanvas } from '../../lib/filters';
 import { StripLayout } from '../../types';
+import { PhotoCropModal } from './PhotoCropModal';
 
 type PreviewBgPattern = 'dots' | 'grid' | 'solid';
 
@@ -73,6 +75,10 @@ export function BoothTab() {
   const [isAutoShooting, setIsAutoShooting] = useState(false);
   const [targetSlot, setTargetSlot] = useState<number | null>(null);
   const [showFlash, setShowFlash] = useState(false);
+  const [cropState, setCropState] = useState<{
+    src: string;
+    slotIdx: number;
+  } | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -281,12 +287,16 @@ export function BoothTab() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mode, cameraReady, isAutoShooting, shootSequence]);
 
-  const handleFileForSlot = (file: File, slotIdx: number) => {
+  const handleFileForSlot = (file: File, slotIdx: number, openCrop = true) => {
     if (!file.type.startsWith('image/')) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setPhotoAt(slotIdx, reader.result);
+        if (openCrop) {
+          setCropState({ src: reader.result, slotIdx });
+        } else {
+          setPhotoAt(slotIdx, reader.result);
+        }
       }
     };
     reader.readAsDataURL(file);
@@ -301,13 +311,13 @@ export function BoothTab() {
     const files = e.target.files;
     if (!files || files.length === 0) return;
     if (files.length === 1) {
-      handleFileForSlot(files[0], uploadSlotRef.current);
+      handleFileForSlot(files[0], uploadSlotRef.current, true);
     } else {
       Array.from(files)
         .slice(0, slotCount)
         .forEach((file, offset) => {
           const idx = (uploadSlotRef.current + offset) % slotCount;
-          handleFileForSlot(file, idx);
+          handleFileForSlot(file, idx, false);
         });
     }
     e.target.value = '';
@@ -604,8 +614,20 @@ export function BoothTab() {
                             className="w-full h-full object-cover"
                           />
                           <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                            <span className="font-mono-note text-xs text-white font-semibold px-2.5 py-1 border border-white">
-                              Ganti Foto
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setCropState({ src: photo, slotIdx: idx });
+                              }}
+                              className="p-1.5 bg-white text-black border border-white cursor-pointer flex items-center gap-1 font-mono-note text-[10px] font-bold"
+                              title="Atur posisi & zoom"
+                            >
+                              <Crop className="w-3.5 h-3.5" />
+                              Atur
+                            </button>
+                            <span className="font-mono-note text-xs text-white font-semibold px-2 py-1 border border-white">
+                              Ganti
                             </span>
                             <button
                               type="button"
@@ -728,7 +750,17 @@ export function BoothTab() {
                         </div>
                       )}
 
-                      <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5">
+                      <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                        {photo && (
+                          <button
+                            type="button"
+                            onClick={() => setCropState({ src: photo, slotIdx: idx })}
+                            className="p-1 bg-white text-black cursor-pointer"
+                            title="Geser / zoom foto"
+                          >
+                            <Crop className="w-3 h-3" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => void shootSingleSlot(idx)}
@@ -790,6 +822,17 @@ export function BoothTab() {
           </div>
         </aside>
       </div>
+      {cropState && (
+        <PhotoCropModal
+          src={cropState.src}
+          slotNumber={cropState.slotIdx + 1}
+          onCancel={() => setCropState(null)}
+          onConfirm={(croppedUrl) => {
+            setPhotoAt(cropState.slotIdx, croppedUrl);
+            setCropState(null);
+          }}
+        />
+      )}
     </div>
   );
 }
