@@ -23,9 +23,18 @@ export type PhotoFilter =
   | 'sketch'
   | 'thermal';
 
-export type StripLayout = 'strip-3' | 'strip-4' | 'grid-4';
+export type StripLayout = 'strip-3' | 'strip-4' | 'grid-4' | 'polaroid' | 'frame-1';
 
-export type StripPattern = 'solid' | 'grid' | 'stripes' | 'polkadot' | 'pixel-border';
+export type StripPattern =
+  | 'solid'
+  | 'grid'
+  | 'stripes'
+  | 'polkadot'
+  | 'pixel-border'
+  | 'checker'
+  | 'gingham'
+  | 'dashed'
+  | 'stars';
 
 export type BoardBackground = 'dots' | 'grid' | 'solid' | 'cork';
 
@@ -93,7 +102,7 @@ export interface TapeBoardItem extends BaseBoardItem {
   type: 'tape';
   primaryColor: string;
   secondaryColor: string;
-  pattern: 'stripes' | 'grid' | 'dots' | 'solid';
+  pattern: 'stripes' | 'grid' | 'dots' | 'solid' | 'checker';
   width: number;
   height: number;
 }

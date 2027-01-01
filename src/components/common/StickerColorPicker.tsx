@@ -34,13 +34,11 @@ export function StickerColorPicker({
                   type="button"
                   title={`${sw.name} (${sw.hex})`}
                   onClick={() => onChange(sw.hex)}
-                  className={`${compact ? 'h-5' : 'h-6'} w-full border cursor-pointer transition-transform hover:scale-105`}
+                  className={`nb-swatch ${active ? 'nb-swatch-active' : ''} ${compact ? 'h-5' : 'h-6'} w-full border cursor-pointer hover:scale-105`}
                   style={{
                     backgroundColor: sw.hex,
                     borderColor: active ? 'var(--accent)' : 'var(--border)',
                     borderWidth: active ? '2px' : '1px',
-                    outline: active ? '2px solid var(--highlight)' : 'none',
-                    outlineOffset: '0px',
                   }}
                 />
               );

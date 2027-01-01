@@ -66,7 +66,7 @@ export function renderTapeCanvas(
   h: number,
   primary: string,
   secondary: string,
-  pattern: 'stripes' | 'grid' | 'dots' | 'solid'
+  pattern: 'stripes' | 'grid' | 'dots' | 'solid' | 'checker'
 ): HTMLCanvasElement {
   const key = `${w}_${h}_${primary}_${secondary}_${pattern}`;
   const cached = tapeCache.get(key);
@@ -121,6 +121,17 @@ export function renderTapeCanvas(
         ctx.beginPath();
         ctx.arc(x, y, 2, 0, Math.PI * 2);
         ctx.fill();
+      }
+    }
+  } else if (pattern === 'checker') {
+    const size = 8;
+    ctx.fillStyle = secondary;
+    ctx.globalAlpha = 0.42;
+    for (let y = 0; y < h; y += size) {
+      for (let x = 0; x < w; x += size) {
+        if ((Math.floor(x / size) + Math.floor(y / size)) % 2 === 0) {
+          ctx.fillRect(x, y, size, size);
+        }
       }
     }
   }

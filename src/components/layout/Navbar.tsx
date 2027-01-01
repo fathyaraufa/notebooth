@@ -24,19 +24,12 @@ export function Navbar() {
       }}
     >
       {/* Brand */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        <div
-          className="nb-badge w-8 h-8 sm:w-9 sm:h-9 p-1 flex items-center justify-center overflow-hidden"
-          style={{
-            backgroundColor: '#ffffff',
-          }}
-        >
-          <img
-            src="/logo.png"
-            alt="NoteBooth logo"
-            className="w-full h-full object-contain pixelated"
-          />
-        </div>
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <img
+          src="/logo.png"
+          alt="NoteBooth logo"
+          className="nb-logo w-8 h-8 sm:w-9 sm:h-9 object-contain pixelated shrink-0"
+        />
         <div className="leading-tight hidden md:block">
           <h1 className="font-mono-note font-bold text-base tracking-tight">
             NoteBooth

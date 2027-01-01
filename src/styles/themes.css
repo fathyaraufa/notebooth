@@ -87,16 +87,23 @@
 }
 
 [data-style='minimalist-retro'] {
-  --card-radius: 12px;
-  --btn-radius: 8px;
-  --card-border-width: 1px;
-  --card-border-color: var(--border-muted);
-  --card-shadow: none;
-  --card-shadow-sm: none;
-  --btn-border-width: 1px;
-  --btn-border-color: var(--border-muted);
-  --btn-shadow: none;
-  --btn-shadow-hover: none;
+  --card-radius: 16px;
+  --btn-radius: 10px;
+  --card-border-width: 0px;
+  --card-border-color: transparent;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  --card-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.05);
+  --btn-border-width: 0px;
+  --btn-border-color: transparent;
+  --btn-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  --btn-shadow-hover: 0 3px 10px rgba(0, 0, 0, 0.08);
   --font-ui: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Outfit', 'Hanken Grotesk', sans-serif;
+}
+
+[data-theme='darkroom'][data-style='minimalist-retro'] {
+  --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --card-shadow-sm: 0 3px 12px rgba(0, 0, 0, 0.35);
+  --btn-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --btn-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.4);
 }

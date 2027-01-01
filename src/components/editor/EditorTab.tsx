@@ -312,12 +312,10 @@ export function EditorTab() {
                   type="button"
                   onClick={() => setFrameColors(sw.color, sw.accent)}
                   title={sw.name}
-                  className="w-8 h-8 border-2 cursor-pointer transition-transform hover:scale-105"
+                  className={`nb-swatch ${active ? 'nb-swatch-active' : ''} w-8 h-8 border-2 cursor-pointer hover:scale-105`}
                   style={{
                     backgroundColor: sw.color,
                     borderColor: 'var(--border)',
-                    outline: active ? '2px solid var(--accent)' : 'none',
-                    outlineOffset: '2px',
                   }}
                 />
               );
@@ -450,6 +448,7 @@ export function EditorTab() {
         )}
 
         <div
+          className="nb-strip-frame"
           style={{
             width: geom.width * displayScale,
             height: geom.height * displayScale,
@@ -519,33 +518,68 @@ export function EditorTab() {
               })}
 
               {/* Footer Monospace Label & Date */}
-              <Text
-                name="strip-bg"
-                x={0}
-                y={geom.footerY + (showDate ? 16 : 26)}
-                width={geom.width}
-                text={label || ' '}
-                fontFamily="IBM Plex Mono, monospace"
-                fontSize={16}
-                fontStyle="bold"
-                letterSpacing={3}
-                align="center"
-                fill={footerTextColor}
-              />
-              {showDate && (
+              {layout === 'frame-1' ? (
                 <Text
                   name="strip-bg"
                   x={0}
-                  y={geom.footerY + 40}
+                  y={geom.footerY + 10}
                   width={geom.width}
-                  text={dateText}
+                  text={
+                    label
+                      ? showDate && dateText
+                        ? `${label} · ${dateText}`
+                        : label
+                      : showDate
+                      ? dateText
+                      : ' '
+                  }
                   fontFamily="IBM Plex Mono, monospace"
                   fontSize={10}
                   letterSpacing={2}
                   align="center"
-                  opacity={0.68}
+                  opacity={0.78}
                   fill={footerTextColor}
                 />
+              ) : (
+                <>
+                  <Text
+                    name="strip-bg"
+                    x={0}
+                    y={
+                      geom.footerY +
+                      (layout === 'polaroid'
+                        ? showDate
+                          ? 30
+                          : 42
+                        : showDate
+                        ? 16
+                        : 26)
+                    }
+                    width={geom.width}
+                    text={label || ' '}
+                    fontFamily="IBM Plex Mono, monospace"
+                    fontSize={layout === 'polaroid' ? 18 : 16}
+                    fontStyle="bold"
+                    letterSpacing={3}
+                    align="center"
+                    fill={footerTextColor}
+                  />
+                  {showDate && (
+                    <Text
+                      name="strip-bg"
+                      x={0}
+                      y={geom.footerY + (layout === 'polaroid' ? 58 : 40)}
+                      width={geom.width}
+                      text={dateText}
+                      fontFamily="IBM Plex Mono, monospace"
+                      fontSize={layout === 'polaroid' ? 11 : 10}
+                      letterSpacing={2}
+                      align="center"
+                      opacity={0.68}
+                      fill={footerTextColor}
+                    />
+                  )}
+                </>
               )}
 
               {/* Pixel Stickers */}

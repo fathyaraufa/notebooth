@@ -299,11 +299,21 @@ export function BoardTab() {
       >
         {/* Memo */}
         <section className="space-y-2">
-          <div className="flex items-center gap-1.5">
-            <StickyNote className="w-3.5 h-3.5" />
-            <h3 className="font-mono-note text-xs font-bold uppercase tracking-wider">
-              Kertas Catatan (Memo)
-            </h3>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <StickyNote className="w-3.5 h-3.5" />
+              <h3 className="font-mono-note text-xs font-bold uppercase tracking-wider">
+                Kertas Catatan
+              </h3>
+            </div>
+            {selectedItem?.type === 'memo' && (
+              <span
+                className="font-mono-note text-[9px] font-bold uppercase"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Edit Aktif
+              </span>
+            )}
           </div>
           <div className="grid grid-cols-4 gap-1">
             {MEMO_PATTERN_OPTIONS.map((mp) => {
@@ -332,22 +342,57 @@ export function BoardTab() {
               );
             })}
           </div>
+          {selectedItem?.type === 'memo' && (
+            <p
+              className="font-mono-note text-[9.5px]"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              Klik warna di bawah untuk mengubah warna memo terpilih:
+            </p>
+          )}
           <div className="grid grid-cols-3 gap-1.5">
-            {MEMO_PRESETS.map((m) => (
-              <button
-                key={m.label}
-                type="button"
-                onClick={() => handleAddMemo(m.bg, m.text)}
-                className="nb-btn py-2 px-1 text-center font-mono-note text-[10px] font-bold cursor-pointer"
-                style={{
-                  backgroundColor: m.bg,
-                  color: m.text,
-                }}
-              >
-                + {m.label}
-              </button>
-            ))}
+            {MEMO_PRESETS.map((m) => {
+              const isSelectedColor =
+                selectedItem?.type === 'memo' &&
+                selectedItem.bgColor.toLowerCase() === m.bg.toLowerCase();
+              return (
+                <button
+                  key={m.label}
+                  type="button"
+                  onClick={() => {
+                    if (selectedItem?.type === 'memo') {
+                      updateItem(selectedItem.id, {
+                        bgColor: m.bg,
+                        textColor: m.text,
+                      });
+                    } else {
+                      handleAddMemo(m.bg, m.text);
+                    }
+                  }}
+                  className="nb-btn py-2 px-1 text-center font-mono-note text-[10px] font-bold cursor-pointer"
+                  style={{
+                    backgroundColor: m.bg,
+                    color: m.text,
+                    boxShadow: isSelectedColor
+                      ? '0 0 0 2px var(--surface), 0 0 0 4px var(--accent)'
+                      : undefined,
+                  }}
+                >
+                  {selectedItem?.type === 'memo' ? m.label : `+ ${m.label}`}
+                </button>
+              );
+            })}
           </div>
+          {selectedItem?.type === 'memo' && (
+            <button
+              type="button"
+              onClick={() => handleAddMemo(MEMO_PRESETS[0].bg, MEMO_PRESETS[0].text)}
+              className="nb-btn w-full py-1.5 font-mono-note text-[10px] font-bold cursor-pointer"
+              style={{ backgroundColor: 'var(--bg)' }}
+            >
+              + Tambah Memo Baru
+            </button>
+          )}
         </section>
 
         {/* Washi Tape Two-Tone */}
@@ -355,7 +400,7 @@ export function BoardTab() {
           <h3 className="font-mono-note text-xs font-bold uppercase tracking-wider">
             Selotip Two-Tone
           </h3>
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5 max-h-[210px] overflow-y-auto pr-0.5">
             {TAPE_PRESETS.map((t) => {
               const previewUrl = renderTapeCanvas(
                 96,
@@ -454,20 +499,21 @@ export function BoardTab() {
 
           {background !== 'cork' && (
             <div className="flex flex-wrap gap-1.5 pt-1">
-              {BG_COLORS.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  onClick={() => setBoardBgColor(hex)}
-                  className="w-6 h-6 border-2 cursor-pointer"
-                  style={{
-                    backgroundColor: hex,
-                    borderColor: 'var(--border)',
-                    outline: bgColor === hex ? '2px solid var(--accent)' : 'none',
-                    outlineOffset: '1px',
-                  }}
-                />
-              ))}
+              {BG_COLORS.map((hex) => {
+                const active = bgColor === hex;
+                return (
+                  <button
+                    key={hex}
+                    type="button"
+                    onClick={() => setBoardBgColor(hex)}
+                    className={`nb-swatch ${active ? 'nb-swatch-active' : ''} w-6 h-6 border-2 cursor-pointer`}
+                    style={{
+                      backgroundColor: hex,
+                      borderColor: 'var(--border)',
+                    }}
+                  />
+                );
+              })}
             </div>
           )}
         </section>
@@ -678,7 +724,7 @@ export function BoardTab() {
 
         {/* Scaled Konva Board */}
         <div
-          className="relative"
+          className="relative nb-board-frame"
           style={{
             width: BOARD_W * stageScale,
             height: BOARD_H * stageScale,

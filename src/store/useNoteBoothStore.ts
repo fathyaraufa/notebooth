@@ -35,6 +35,7 @@ function loadInitialSettings(): AppSettings {
 }
 
 export function getSlotCount(layout: StripLayout): number {
+  if (layout === 'polaroid' || layout === 'frame-1') return 1;
   return layout === 'strip-3' ? 3 : 4;
 }
 

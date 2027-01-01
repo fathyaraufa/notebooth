@@ -58,7 +58,6 @@ export function drawFramePattern(
     const px = 8;
     ctx.fillStyle = accentColor;
     ctx.globalAlpha = 0.9;
-    // Alternating checkerboard pixel border around the entire strip
     for (let x = 0; x < w; x += px) {
       if ((x / px) % 2 === 0) {
         ctx.fillRect(x, 0, px, px);
@@ -75,6 +74,48 @@ export function drawFramePattern(
       } else {
         ctx.fillRect(px, y, px, px);
         ctx.fillRect(w - px * 2, y, px, px);
+      }
+    }
+  } else if (pattern === 'checker') {
+    const size = 16;
+    ctx.fillStyle = accentColor;
+    ctx.globalAlpha = 0.14;
+    for (let y = 0; y < h; y += size) {
+      for (let x = 0; x < w; x += size) {
+        if ((Math.floor(x / size) + Math.floor(y / size)) % 2 === 0) {
+          ctx.fillRect(x, y, size, size);
+        }
+      }
+    }
+  } else if (pattern === 'gingham') {
+    const size = 18;
+    ctx.fillStyle = accentColor;
+    ctx.globalAlpha = 0.11;
+    for (let x = 0; x < w; x += size * 2) {
+      ctx.fillRect(x, 0, size, h);
+    }
+    for (let y = 0; y < h; y += size * 2) {
+      ctx.fillRect(0, y, w, size);
+    }
+  } else if (pattern === 'dashed') {
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.55;
+    ctx.setLineDash([7, 5]);
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+    ctx.setLineDash([]);
+  } else if (pattern === 'stars') {
+    ctx.fillStyle = accentColor;
+    ctx.globalAlpha = 0.24;
+    const stepX = 34;
+    const stepY = 32;
+    for (let row = 0; row * stepY < h + stepY; row++) {
+      for (let col = 0; col * stepX < w + stepX; col++) {
+        const cx = col * stepX + (row % 2 === 0 ? 12 : 28);
+        const cy = row * stepY + 14;
+        // Tiny 4-point pixel sparkle
+        ctx.fillRect(cx - 1, cy - 4, 2, 8);
+        ctx.fillRect(cx - 4, cy - 1, 8, 2);
       }
     }
   }
@@ -97,6 +138,10 @@ export const PATTERN_OPTIONS: { id: StripPattern; label: string }[] = [
   { id: 'stripes', label: 'Garis' },
   { id: 'polkadot', label: 'Polkadot' },
   { id: 'pixel-border', label: 'Pixel' },
+  { id: 'checker', label: 'Catur' },
+  { id: 'gingham', label: 'Gingham' },
+  { id: 'dashed', label: 'Jahit' },
+  { id: 'stars', label: 'Bintang' },
 ];
 
 export const TAPE_PRESETS: {
@@ -104,7 +149,7 @@ export const TAPE_PRESETS: {
   label: string;
   primary: string;
   secondary: string;
-  pattern: 'stripes' | 'grid' | 'dots' | 'solid';
+  pattern: 'stripes' | 'grid' | 'dots' | 'solid' | 'checker';
 }[] = [
   {
     id: 'cream-stripe',
@@ -123,30 +168,72 @@ export const TAPE_PRESETS: {
   {
     id: 'red-dot',
     label: 'Merah Dot',
-    primary: '#e05a47',
+    primary: '#c85a32',
     secondary: '#fffdf8',
     pattern: 'dots',
   },
   {
     id: 'blue-stripe',
     label: 'Biru Garis',
-    primary: '#93c5fd',
-    secondary: '#1e3a8a',
+    primary: '#a2b5c4',
+    secondary: '#25384b',
     pattern: 'stripes',
   },
   {
     id: 'sage-solid',
     label: 'Sage Polos',
-    primary: '#a7c4a0',
-    secondary: '#2f3e2e',
+    primary: '#a8b58a',
+    secondary: '#354226',
     pattern: 'solid',
   },
   {
     id: 'butter-grid',
     label: 'Kuning Grid',
-    primary: '#fde68a',
+    primary: '#f2df99',
     secondary: '#78350f',
     pattern: 'grid',
+  },
+  {
+    id: 'sage-grid',
+    label: 'Sage Grid',
+    primary: '#c5d1b8',
+    secondary: '#354226',
+    pattern: 'grid',
+  },
+  {
+    id: 'rose-stripe',
+    label: 'Rose Garis',
+    primary: '#e6b0b0',
+    secondary: '#8f4349',
+    pattern: 'stripes',
+  },
+  {
+    id: 'mauve-dot',
+    label: 'Mauve Dot',
+    primary: '#c5a8bf',
+    secondary: '#4a273d',
+    pattern: 'dots',
+  },
+  {
+    id: 'navy-grid',
+    label: 'Navy Grid',
+    primary: '#3d556c',
+    secondary: '#f2df99',
+    pattern: 'grid',
+  },
+  {
+    id: 'bata-stripe',
+    label: 'Bata Garis',
+    primary: '#d6885c',
+    secondary: '#fff7e6',
+    pattern: 'stripes',
+  },
+  {
+    id: 'bw-checker',
+    label: 'Catur BW',
+    primary: '#f5f2eb',
+    secondary: '#1f1e1c',
+    pattern: 'checker',
   },
 ];
 
@@ -154,7 +241,7 @@ export const MEMO_PRESETS: { label: string; bg: string; text: string }[] = [
   { label: 'Krem', bg: '#fff9e6', text: '#1f1e1c' },
   { label: 'Putih', bg: '#ffffff', text: '#1f1e1c' },
   { label: 'Hitam', bg: '#1e1e1e', text: '#f5f2eb' },
-  { label: 'Pink', bg: '#fce7f3', text: '#4a1d39' },
-  { label: 'Mint', bg: '#dcfce7', text: '#14532d' },
+  { label: 'Pink', bg: '#f7c8d3', text: '#4a1d39' },
+  { label: 'Sage', bg: '#dde5d5', text: '#354226' },
   { label: 'Biru', bg: '#dbeafe', text: '#1e3a8a' },
 ];

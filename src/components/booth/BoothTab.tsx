@@ -11,6 +11,8 @@ import {
   Rows3,
   Rows4,
   Crop,
+  Square as FrameIcon,
+  Image as PolaroidIcon,
   ChevronUp,
   ChevronDown,
   ChevronLeft,
@@ -28,6 +30,8 @@ const LAYOUT_OPTIONS: { id: StripLayout; label: string; icon: typeof Rows4 }[] =
   { id: 'strip-3', label: '3 Strip', icon: Rows3 },
   { id: 'strip-4', label: '4 Strip', icon: Rows4 },
   { id: 'grid-4', label: '2×2 Grid', icon: LayoutGrid },
+  { id: 'polaroid', label: 'Polaroid', icon: PolaroidIcon },
+  { id: 'frame-1', label: 'Bingkai 1', icon: FrameIcon },
 ];
 
 const PREVIEW_BG_OPTIONS: { id: PreviewBgPattern; label: string }[] = [
@@ -428,7 +432,7 @@ export function BoothTab() {
                       ? 'Klik untuk langsung jepret 1 foto'
                       : undefined
                   }
-                  className="relative overflow-hidden border-2 flex items-center justify-center"
+                  className="nb-cam-frame relative overflow-hidden border-2 flex items-center justify-center"
                   style={{
                     width: camBox ? camBox.w : '100%',
                     height: camBox ? camBox.h : 'auto',
@@ -824,13 +828,21 @@ export function BoothTab() {
 
           <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto flex items-center justify-center py-1">
             <div
-              className="p-2 border-2 w-full"
+              className={`border-2 w-full ${
+                layout === 'polaroid'
+                  ? 'p-2 pb-8'
+                  : layout === 'frame-1'
+                  ? 'p-3.5'
+                  : 'p-2'
+              }`}
               style={{
                 backgroundColor: '#ffffff',
                 borderColor: 'var(--border)',
                 maxWidth:
                   layout === 'grid-4'
                     ? 230
+                    : layout === 'polaroid' || layout === 'frame-1'
+                    ? 210
                     : layout === 'strip-4'
                     ? 122
                     : 152,
@@ -978,9 +990,15 @@ export function BoothTab() {
                   );
                 })}
               </div>
-              <div className="pt-1.5 text-center font-mono-note text-[9px] tracking-widest text-neutral-500">
-                NOTEBOOTH
-              </div>
+              {layout !== 'frame-1' && (
+                <div
+                  className={`text-center font-mono-note text-[9px] tracking-widest text-neutral-500 ${
+                    layout === 'polaroid' ? 'pt-3' : 'pt-1.5'
+                  }`}
+                >
+                  NOTEBOOTH
+                </div>
+              )}
             </div>
           </div>
 

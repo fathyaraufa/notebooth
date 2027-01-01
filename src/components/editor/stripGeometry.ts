@@ -16,6 +16,37 @@ export interface StripGeometry {
 }
 
 export function getStripGeometry(layout: StripLayout): StripGeometry {
+  if (layout === 'polaroid') {
+    const pad = 22;
+    const slotW = 280;
+    const slotH = 210;
+    const footerHeight = 104;
+    const width = pad * 2 + slotW;
+    const height = pad + slotH + footerHeight;
+    return {
+      width,
+      height,
+      slots: [{ x: pad, y: pad, w: slotW, h: slotH }],
+      footerY: pad + slotH,
+      footerHeight,
+    };
+  }
+
+  if (layout === 'frame-1') {
+    const pad = 32;
+    const slotW = 320;
+    const slotH = 240;
+    const width = pad * 2 + slotW;
+    const height = pad * 2 + slotH;
+    return {
+      width,
+      height,
+      slots: [{ x: pad, y: pad, w: slotW, h: slotH }],
+      footerY: pad + slotH,
+      footerHeight: pad,
+    };
+  }
+
   if (layout === 'grid-4') {
     const pad = 22;
     const gap = 14;
